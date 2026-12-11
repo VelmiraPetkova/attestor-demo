@@ -33,7 +33,10 @@ spec:
             - --addr=:8181
             - --log-level=info
             - --log-format=text
-            - /policies
+            # Explicit files: a ConfigMap mount also contains hidden ..data symlink dirs.
+            - /policies/pii_access.rego
+            - /policies/data_freshness.rego
+            - /policies/data.json
           ports:
             - name: http
               containerPort: 8181
