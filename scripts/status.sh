@@ -17,7 +17,12 @@ bold "Guarantees"
 c '{range .status.guarantees[*]}  {.name}: verified={.verified} {.reason} — {.message}{"\n"}{end}'
 echo
 bold "Endpoint (Deployment $NS/mcp-server)"
-printf '  replicas: %s   withdrawn by Attestor: %s   original replicas: %s\n' \
-  "$(replicas)" "$(c '{.status.endpoint.withdrawn}')" "$(c '{.status.endpoint.originalReplicas}')"
+withdrawn="$(c '{.status.endpoint.withdrawn}')"
+if [ "$withdrawn" = "true" ]; then
+  printf '  replicas: %s   WITHDRAWN by Attestor (will restore to %s)\n' \
+    "$(replicas)" "$(c '{.status.endpoint.originalReplicas}')"
+else
+  printf '  replicas: %s   serving\n' "$(replicas)"
+fi
 printf '  runs as ServiceAccount: %s\n' \
   "$("$KUBECTL" -n "$NS" get deployment mcp-server -o jsonpath='{.spec.template.spec.serviceAccountName}')"
