@@ -1,8 +1,8 @@
 apiVersion: attestor.io/v1alpha1
 kind: AgentContract
 metadata:
-  name: demo
-  namespace: default
+  name: sales-agent
+  namespace: demo
 spec:
   subject:
     serviceAccountName: agent-07
@@ -21,4 +21,4 @@ spec:
     - name: data-freshness
       policy: attestor/data_freshness
   verification:
-    interval: 2s   # fast loop for the live demo; the default is 10s
+    interval: 2s   # fast loop for a live demo; the default is 10s

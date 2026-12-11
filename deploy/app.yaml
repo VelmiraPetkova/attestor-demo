@@ -1,0 +1,85 @@
+# The agent's capability endpoint (an MCP server) and the agent client that uses it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+# The agent's identity. The contract names it as its subject.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-07
+  namespace: demo
+---
+# Another identity, used by the "identity" scenario.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: intruder
+  namespace: demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-server
+  namespace: demo
+  labels:
+    app: mcp-server
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-server
+  template:
+    metadata:
+      labels:
+        app: mcp-server
+    spec:
+      serviceAccountName: agent-07
+      containers:
+        - name: mcp-server
+          image: mcp-server:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: mcp
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-server
+  namespace: demo
+spec:
+  selector:
+    app: mcp-server
+  ports:
+    - name: mcp
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-client
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-client
+  template:
+    metadata:
+      labels:
+        app: agent-client
+    spec:
+      containers:
+        - name: agent-client
+          image: agent-client:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MCP_URL
+              value: http://mcp-server.demo.svc:8080/mcp

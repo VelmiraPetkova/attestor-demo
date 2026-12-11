@@ -1,0 +1,9 @@
+{
+  "attestor": {
+    "pii_models": ["customers-v1"],
+    "pii_approved": ["compliance-agent"],
+    "freshness": {
+      "sales-v3": {"age_seconds": 120}
+    }
+  }
+}

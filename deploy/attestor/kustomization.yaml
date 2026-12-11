@@ -1,0 +1,8 @@
+# Installs Attestor from the source checkout in .attestor/ (see `make attestor`),
+# using the image built and loaded into kind as attestor:dev.
+resources:
+  - ../../.attestor/operator/config/default
+images:
+  - name: controller
+    newName: attestor
+    newTag: dev

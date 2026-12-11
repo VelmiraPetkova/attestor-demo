@@ -4,12 +4,13 @@ Fresh connection is intentional — when mcp-server is at replicas=0, the next
 poll gets connection refused immediately rather than waiting for keepalive timeout.
 """
 import asyncio
+import os
 from datetime import datetime
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
-MCP_URL = "http://mcp-server:8080/mcp"
+MCP_URL = os.environ.get("MCP_URL", "http://mcp-server:8080/mcp")
 POLL_INTERVAL = 3
 
 
