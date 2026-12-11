@@ -32,11 +32,11 @@ async def main() -> None:
             text = await poll_once()
             print(f"[{ts}]  ✓  {text}", flush=True)
         except Exception as e:
-            # anyio wraps ConnectError inside ExceptionGroup — unwrap it
+            # anyio wraps errors in (possibly nested) ExceptionGroups — unwrap them
             inner: BaseException = e
-            if hasattr(e, "exceptions") and e.exceptions:
-                inner = e.exceptions[0]
-            msg = str(inner)
+            while getattr(inner, "exceptions", None):
+                inner = inner.exceptions[0]
+            msg = str(inner) or type(inner).__name__
             if "connect" in msg.lower() or "refused" in msg.lower() or "connection" in msg.lower():
                 print(f"[{ts}]  ✗  connect: connection refused  (endpoint withdrawn)", flush=True)
             else:
