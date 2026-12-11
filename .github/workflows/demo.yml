@@ -27,9 +27,8 @@ jobs:
 
       - name: Install OPA
         run: |
-          curl -fsSL -o /usr/local/bin/opa \
-            "https://openpolicyagent.org/downloads/v${OPA_VERSION}/opa_linux_amd64_static"
-          chmod +x /usr/local/bin/opa
+          curl -fsSL -o opa "https://openpolicyagent.org/downloads/v${OPA_VERSION}/opa_linux_amd64_static"
+          sudo install -m 0755 opa /usr/local/bin/opa
           opa version
 
       - name: Check policies
@@ -49,8 +48,8 @@ jobs:
 
       - name: Install kind
         run: |
-          curl -fsSL -o /usr/local/bin/kind https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64
-          chmod +x /usr/local/bin/kind
+          curl -fsSL -o kind https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64
+          sudo install -m 0755 kind /usr/local/bin/kind
           kind version
 
       - name: Bring up the demo
