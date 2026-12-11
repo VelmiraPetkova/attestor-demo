@@ -1,0 +1,26 @@
+# Go
+bin/
+*.exe
+*.test
+*.out
+go.work.sum
+
+# kind / kubectl local artifacts
+*.kubeconfig
+kubeconfig
+.kube/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
