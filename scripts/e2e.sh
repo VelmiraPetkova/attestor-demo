@@ -20,6 +20,17 @@ wait_reason AllGuaranteesVerified
 original="$(replicas)"
 [ "$original" -gt 0 ] || { echo "endpoint has no replicas at baseline" >&2; exit 1; }
 
+bold "Baseline: the agent client gets answers from every replica"
+sleep 20
+client_logs="$("$KUBECTL" -n "$NS" logs deployment/agent-client --since=18s)"
+echo "$client_logs"
+ok="$(grep -c '✓' <<<"$client_logs" || true)"
+failed="$(grep -c '✗' <<<"$client_logs" || true)"
+if [ "$ok" -lt 3 ] || [ "$failed" -gt 0 ]; then
+  echo "expected only successful polls while the contract is valid (ok=$ok, failed=$failed)" >&2
+  exit 1
+fi
+
 declare -A expected=(
   [freshness]=PolicyDenied
   [pii]=PolicyDenied

@@ -7,7 +7,10 @@ from mcp.server.fastmcp import FastMCP
 
 MAPPING_FILE = os.environ.get("MAPPING_FILE", "/config/mapping.yaml")
 
-mcp = FastMCP("attestor-mcp", host="0.0.0.0", port=8080)
+# Stateless HTTP: every request stands on its own, so any replica behind the
+# Service can answer it. With stateful sessions, a session opened on one pod and
+# continued on another fails with 404 ("Session termination failed: 404").
+mcp = FastMCP("attestor-mcp", host="0.0.0.0", port=8080, stateless_http=True)
 
 
 def _load_mapping() -> dict:
